@@ -1,0 +1,9 @@
+{
+  "name": "lodahs",
+  "version": "4.17.22",
+  "description": "Defanged sample: npm postinstall credential stealer (safe test fixture)",
+  "main": "index.js",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  }
+}

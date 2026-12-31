@@ -1,0 +1,39 @@
+# Drop this workflow into .github/workflows/depsentry.yml to scan
+# local packages or tarballs in CI and upload results to GitHub Code Scanning.
+name: DepSentry Supply-Chain Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  scan-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install DepSentry
+        run: pip install git+https://github.com/asimisbest/depsentry.git
+
+      - name: Scan package and produce SARIF
+        run: >-
+          depsentry scan ./vendor/my-package.tgz
+          --format sarif
+          --output depsentry.sarif
+          --fail-on high
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: depsentry.sarif
+          category: depsentry

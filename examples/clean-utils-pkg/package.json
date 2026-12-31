@@ -1,0 +1,9 @@
+{
+  "name": "text-slugger",
+  "version": "1.2.0",
+  "description": "Small helper for turning titles into URL-safe slugs",
+  "main": "index.js",
+  "scripts": {
+    "test": "node -e \"console.log('ok')\""
+  }
+}

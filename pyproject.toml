@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "depsentry"
+version = "0.1.0"
+description = "Static supply-chain security scanner for npm and PyPI packages"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Mohamed Khalil" }]
+requires-python = ">=3.10"
+keywords = ["security", "supply-chain", "npm", "pypi", "sast", "malware", "sarif"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+dependencies = []
+
+[project.optional-dependencies]
+rich = ["rich>=13"]
+dev = ["pytest>=7", "rich>=13"]
+
+[project.scripts]
+depsentry = "depsentry.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/asimisbest/depsentry"
+Repository = "https://github.com/asimisbest/depsentry"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

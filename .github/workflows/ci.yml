@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install DepSentry
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run test suite
+        run: python -m pytest
+
+      - name: Verify clean example passes
+        run: depsentry scan examples/clean-utils-pkg --fail-on low
+
+      - name: Verify malicious examples are blocked
+        run: |
+          ! depsentry scan examples/malicious-npm-stealer --fail-on high
+          ! depsentry scan examples/malicious-pypi-typosquat --fail-on high
+          ! depsentry scan examples/malicious-npm-worm --fail-on high
+
+  code-scanning:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install DepSentry
+        run: python -m pip install .
+
+      - name: Generate SARIF report
+        run: >-
+          depsentry scan examples/clean-utils-pkg
+          --format sarif
+          --output depsentry.sarif
+          --fail-on none
+
+      - name: Upload SARIF report
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: depsentry.sarif
+          category: depsentry
